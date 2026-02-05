@@ -29,7 +29,7 @@ struct Drone : public AiUnit {
     }
   };
 
-  Thruster left, right;
+  Thruster leftThruster, rightThruster;
   float thruster_offset = 35.0f;
   float radius = 20.0f;
   sf::Vector2f position;
@@ -41,11 +41,11 @@ struct Drone : public AiUnit {
   Drone(const sf::Vector2f pos) : AiUnit(architecture), position(pos) {};
 
   sf::Vector2f getThrust() const {
-    const float angle_left = angle - left.angle - HALPFPI;
-    const float angle_right = angle + right.angle - HALPFPI;
+    const float angle_left = angle - leftThruster.angle - HALPFPI;
+    const float angle_right = angle + rightThruster.angle - HALPFPI;
 
-    sf::Vector2f thrust_left = sf::Vector2f(cos(angle_left), sin(angle_left) * left.getPower());
-    sf::Vector2f thrust_right = sf::Vector2f(cos(angle_right), sin(angle_right)) * right.getPower();
+    sf::Vector2f thrust_left = sf::Vector2f(cos(angle_left), sin(angle_left) * leftThruster.getPower());
+    sf::Vector2f thrust_right = sf::Vector2f(cos(angle_right), sin(angle_right)) * rightThruster.getPower();
 
     return thrust_left + thrust_right;
   }
@@ -59,21 +59,22 @@ struct Drone : public AiUnit {
 
     // left thruster torque using cheat
     // cross product with (1,0) local
-    const float angle_left = -left.angle - HALPFPI;
-    const float left_torque = left.getPower() / thruster_offset * (cos(angle_left) * 0.0f - sin(angle_left) * 1.0f);
+    const float angle_left = -leftThruster.angle - HALPFPI;
+    const float left_torque =
+        leftThruster.getPower() / thruster_offset * (cos(angle_left) * 0.0f - sin(angle_left) * 1.0f);
 
     // right thruster torque with cheat
     // cross product with (-1,0) local
-    const float angle_right = right.angle - HALPFPI;
+    const float angle_right = rightThruster.angle - HALPFPI;
     const float right_torque =
-        right.getPower() / thruster_offset * (cos(angle_right) * 0.0f - sin(angle_right) * -1.0f);
+        rightThruster.getPower() / thruster_offset * (cos(angle_right) * 0.0f - sin(angle_right) * -1.0f);
 
     return (left_torque + right_torque) * inertia_coefficient;
   }
 
   void update(float dt) {
-    left.update(dt);
-    right.update(dt);
+    leftThruster.update(dt);
+    rightThruster.update(dt);
     const sf::Vector2f gravity(0.0f, 1000.0f);
 
     velocity += (gravity + getThrust()) * dt;
@@ -84,9 +85,9 @@ struct Drone : public AiUnit {
 
   // This connects the Neural Network output to the Thrusters
   void process(const std::vector<float> &outputs) override {
-    left.setPower(0.5f * (outputs[0] + 1.0f));
-    left.setAngle(outputs[1]);
-    right.setPower(0.5f * (outputs[2] + 1.0f));
-    right.setAngle(outputs[3]);
+    leftThruster.setPower(0.5f * (outputs[0] + 1.0f));
+    leftThruster.setAngle(outputs[1]);
+    rightThruster.setPower(0.5f * (outputs[2] + 1.0f));
+    rightThruster.setAngle(outputs[3]);
   }
 };

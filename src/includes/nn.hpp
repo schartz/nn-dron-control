@@ -35,7 +35,7 @@ struct Network {
   std::vector<float> last_input;
 
   Network(const std::vector<uint64_t> &layer_sizes) : input_size(layer_sizes[0]), last_input(input_size) {
-    for (uint64_t(i); i < layer_sizes.size(); ++i) {
+    for (uint64_t i(1); i < layer_sizes.size(); ++i) {
       if (!layers.empty())
         layers.emplace_back(layer_sizes[i], layers.back().getNeuronsCount());
       else

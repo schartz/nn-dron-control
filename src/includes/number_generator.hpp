@@ -21,6 +21,7 @@ template <typename T = void> struct NumberGenerator {
   float getUnder(float max_value) { return (distribution(gen) + 1.f) * 0.5f * max_value; }
 
   static NumberGenerator &getInstance() { return *_instance; }
+  static void initialize() { _instance = std::make_unique<NumberGenerator>(true); }
 };
 
 template <typename T> std::unique_ptr<NumberGenerator<T>> NumberGenerator<T>::_instance;
