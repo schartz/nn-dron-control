@@ -3,7 +3,6 @@
 #pragma once
 
 #include <cstdint>
-#include <vector>
 template <typename T> struct DoubleObject {
   template <typename... Args> DoubleObject(Args &&...args) : current_buffer(0) {
     buffers[0] = T(args...);

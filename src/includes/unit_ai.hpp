@@ -24,6 +24,11 @@ struct AiUnit : public Unit {
     }
   }
 
+  void execute(const std::vector<float> &inputs) {
+    const std::vector<float> &outputs = network.execute(inputs);
+    process(outputs);
+  }
+
   void onUpdateDNA() { updateNetwork(); }
 
   AiUnit(const std::vector<uint64_t> &network_architecture)
